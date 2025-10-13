@@ -172,7 +172,9 @@ Running multiple `mcp-telegram` instances using the _same session file_ can caus
 If you need to stop potentially stuck processes:
 
 - **macOS / Linux:** `pkill -f "mcp-telegram"`
-- **Windows:** `taskkill /F /IM mcp-telegram.exe /T` (Check Task Manager for the exact process name)
+- **Windows:** 
+  1. Find the process name: `Get-Process | Where-Object { $_.ProcessName -like "*mcp-telegram*" }`
+  2. Kill the process (replace `mcp-telegram.exe` with the actual name if different): `taskkill /F /IM mcp-telegram.exe /T`
 
 </details>
 
