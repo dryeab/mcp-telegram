@@ -23,3 +23,21 @@ build/
 
 # Misc
 .DS_Store
+
+# Claude Code
+.claude/
+
+# TLDR cache
+.tldr/
+.tldrignore
+
+# Development notes
+thoughts/
+
+# Test files
+.env.test
+test_chain.sh
+
+# Test files
+.env.test
+test_chain.sh

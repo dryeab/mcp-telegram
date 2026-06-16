@@ -1,7 +1,7 @@
 [project]
 name = "mcp-telegram"
-version = "0.1.11"
-description = "MCP Server for Telegram"
+version = "0.3.0"
+description = "MCP Server for Telegram with multi-terminal support"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Yeabsira Driba" }]
@@ -11,13 +11,17 @@ maintainers = [
 keywords = ["git", "mcp", "llm", "automation", "telegram"]
 license = { text = "MIT" }
 dependencies = [
+    "asyncpg>=0.29.0",
     "cryptg>=0.5.0.post0",
+    "fastapi>=0.115.0",
+    "httpx>=0.27.0",
     "mcp[cli]>=1.6.0",
     "pydantic>=2.11.1",
     "pydantic-settings>=2.8.1",
     "rich>=14.0.0",
     "telethon>=1.39.0",
     "typer>=0.15.2",
+    "uvicorn>=0.30.0",
     "xdg-base-dirs>=6.0.2",
 ]
 
