@@ -12,24 +12,20 @@
 
 **Connect Large Language Models to Telegram via the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction).**
 
-Built with [Telethon](https://github.com/LonamiWebs/Telethon), this server allows AI agents to interact with Telegram, enabling features like sending/editing/deleting messages, searching chats, managing drafts, downloading media, and more using the [MTProto](https://core.telegram.org/mtproto).
+Built with [Telethon](https://github.com/LonamiWebs/Telethon), this server allows AI agents to interact with Telegram (sending/editing messages, searching chats, managing drafts, downloading media) using the [MTProto](https://core.telegram.org/mtproto).
 
 ---
 <details>
-<summary><strong>Table&nbsp;of&nbsp;Contents</strong></summary>
+<summary><strong>Table of Contents</strong></summary>
 
-- [🚀 Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-- [⚙️ Usage](#️-usage)
-  - [Login](#login)
-  - [Connect to the MCP server](#connect-to-the-mcp-server)
+- [🚀 Quick Start (Docker)](#-quick-start-docker-recommended)
+- [📦 Installation Variants](#-installation-variants)
+  - [Variant A: Docker Compose](#variant-a-docker-compose-recommended)
+  - [Variant B: Setup Wizard](#variant-b-setup-wizard-local-postgresql)
+  - [Variant C: Direct Mode](#variant-c-direct-mode-legacy-sqlite)
+- [🖥️ Web Dashboard](#️-web-dashboard)
+- [⚙️ MCP Client Configuration](#️-mcp-client-configuration)
 - [🧰 Available Tools](#-available-tools)
-  - [📨 Messaging Tools](#-messaging-tools)
-  - [🔍 Search & Navigation](#-search--navigation)
-  - [📝 Draft Management](#-draft-management)
-  - [📂 Media Handling](#-media-handling)
-- [🛠️ Troubleshooting](#️-troubleshooting)
 - [🤝 Contributing](#-contributing)
 - [📝 License](#-license)
 
@@ -37,148 +33,198 @@ Built with [Telethon](https://github.com/LonamiWebs/Telethon), this server allow
 
 ---
 
+## 🚀 Quick Start (Docker) [Recommended]
 
-## 🚀 Getting Started
+The fastest way to get started with **v0.3.0** is using Docker Compose. It includes a PostgreSQL database for multi-terminal support and a Web Dashboard for easy authentication.
 
-### Prerequisites
+1. **Clone and Setup Env**:
+   ```bash
+   cp .env.example .env
+   # Edit .env with your API_ID and API_HASH from my.telegram.org
+   ```
 
-- Python 3.10 or higher
-- [`uv`](https://github.com/astral-sh/uv) Install via the [official uv guide](https://github.com/astral-sh/uv#installation).
+2. **Start the Stack**:
+   ```bash
+   docker-compose up -d
+   ```
 
-### Installation
+3. **Authenticate via Browser**:
+   Open **`http://localhost:8765`** in your browser. Enter your phone number and the verification code sent to your Telegram app.
 
-Install the `mcp-telegram` CLI tool:
+---
 
-```bash
-uv tool install mcp-telegram
-```
+## 📦 Installation Variants
 
-## ⚙️ Usage
+### Variant A: Docker Compose (Recommended)
+**Best for**: Permanent background service with multi-terminal support.
+- **Backend**: PostgreSQL (containerized).
+- **Interface**: Web Dashboard.
+- **Persistence**: Automatic via Docker Volumes.
+- **Command**: `docker-compose up -d`
 
-> [!IMPORTANT]
-> Please ensure you have read and understood Telegram's [ToS](https://telegram.org/tos) before using this tool. Misuse of this tool may result in account restrictions.
+### Variant B: Setup Wizard (Local PostgreSQL)
+**Best for**: Running locally on your OS without Docker, while still supporting multiple MCP clients.
+- **Backend**: PostgreSQL (local).
+- **Interface**: Interactive Terminal.
+- **Command**: 
+  ```bash
+  uv tool install mcp-telegram --force
+  mcp-telegram setup
+  ```
 
-The `mcp-telegram` command-line tool is your entry point.
+### Variant C: Direct Mode (Legacy SQLite)
+**Best for**: Quick one-off tests without a database server.
+- **Backend**: SQLite (local file).
+- **Interface**: Interactive Terminal.
+- **Limit**: Only ONE MCP client can connect at a time (SQLite lock).
+- **Command**: 
+  ```bash
+  uv tool install mcp-telegram --force
+  mcp-telegram login
+  mcp-telegram start
+  ```
 
-```bash
-mcp-telegram --help # See all commands
-```
+---
 
-### Login
+## 🖥️ Web Dashboard
 
-First, authenticate with your Telegram account:
+Version 0.3.0 introduces a **Web Dashboard** accessible at the daemon port (default `8765`).
 
-```bash
-mcp-telegram login
-```
+- **Real-time Status**: Monitor connection and authorization state.
+- **Interactive Auth**: Login with phone, code, and 2FA password directly from your browser.
+- **Service Control**: Restart the daemon with a single click.
+- **Log Stream**: View recent activity and connection logs.
 
-This interactive command will prompt you for:
+---
 
-- **API ID & API Hash:** Obtain these from [my.telegram.org/apps](https://my.telegram.org/apps).
-- **Phone Number:** Your Telegram-registered phone number (international format, e.g., `+1234567890`).
-- **Verification Code:** Sent to your Telegram account upon first login.
-- **2FA Password:** If you have Two-Factor Authentication enabled.
+## ⚙️ MCP Client Configuration
 
-Your credentials are securely stored in the session file for future use.
-
-> [!WARNING]
-> Keep your API credentials private and never share them publicly
-
-> [!NOTE]
-> Use `mcp-telegram logout` to logout from current session or `mcp-telegram clear-session` to remove all stored session data.
-
-### Connect to the MCP server
-
-To use MCP Telegram with MCP clients like Claude Desktop or Cursor, you'll need to configure the MCP server. The configuration process varies by client and operating system.
-
-For detailed setup instructions, please refer to:
-
-- [Claude Desktop MCP Setup Guide](https://modelcontextprotocol.io/quickstart/user)
-- [Cursor MCP Documentation](https://docs.cursor.com/context/model-context-protocol)
-
-The configuration file should contain:
+Add the following to your `claude_desktop_config.json` or Cursor settings:
 
 ```json
 {
   "mcpServers": {
     "mcp-telegram": {
-      "command": "mcp-telegram" /* Use full path if client can't find the command (e.g. "/usr/local/bin/mcp-telegram"). See IMPORTANT section below for full path instructions. */,
-      "args": ["start"],
+      "command": "mcp-telegram",
+      "args": ["start", "--daemon"],
       "env": {
-        "API_ID": "<your_api_id>",
-        "API_HASH": "<your_api_hash>"
+        "DAEMON_URL": "http://localhost:8765"
       }
     }
   }
 }
 ```
 
-> [!Note]
-> Configuration paths vary by OS and client. For example:
->
-> - macOS: `~/Library/Application Support/Claude/` or `~/.cursor/`
-> - Windows: `%APPDATA%\Claude\` or `%APPDATA%\Cursor\`
+---
 
-> [!IMPORTANT]
-> If your client cannot execute `mcp-telegram` despite it being accessible in the terminal, try using the full path to the executable. You can find this by running `which mcp-telegram` (macOS/Linux) or `where mcp-telegram` (Windows) in your terminal. Replace the `command` value in the configuration with the full path.
+## 🖥️ Connecting Claude Code to a remote server
 
-After saving the configuration file, restart your application.
+Claude Code (and other HTTP-capable MCP clients) can talk to a server-side
+mcp-telegram over HTTP. First run the MCP on your server (see
+[Connecting to Dify](#-connecting-to-dify-http-transport) for server setup),
+then generate the client config:
+
+```bash
+mcp-telegram connect --url https://mcp.example.com --token "$MCP_AUTH_TOKEN"
+```
+
+It prints a ready-to-use one-liner and a JSON block:
+
+```bash
+claude mcp add --transport sse --scope user telegram https://mcp.example.com/sse \
+  --header "Authorization: Bearer <MCP_AUTH_TOKEN>"
+```
+
+```json
+{
+  "mcpServers": {
+    "telegram": {
+      "type": "sse",
+      "url": "https://mcp.example.com/sse",
+      "headers": { "Authorization": "Bearer <MCP_AUTH_TOKEN>" }
+    }
+  }
+}
+```
+
+Paste the JSON into `~/.claude.json` (`--scope user`) or `.mcp.json`
+(`--scope project`). For streamable-http, pass `--transport streamable-http`
+(endpoint `/mcp`). The Bearer header is sent on both the stream and the
+JSON-RPC POSTs, so the token gates the whole session. Prefer `--token` via the
+`MCP_AUTH_TOKEN` env var to keep the secret out of shell history.
+
+## 🌐 Connecting to Dify (HTTP Transport)
+
+Dify supports MCP only over HTTP (SSE or Streamable HTTP), not stdio. Run the
+MCP server with an HTTP transport and expose it behind your reverse proxy.
+
+### 1. Configure transport + auth
+
+In `.env` (or the compose environment):
+
+```bash
+MCP_TRANSPORT=sse                         # or streamable-http
+MCP_HOST=0.0.0.0
+MCP_PORT=8766
+MCP_AUTH_TOKEN=<long-random-secret>       # REQUIRED before public exposure
+MCP_ALLOWED_HOSTS=mcp.example.com         # public domain (bare: HTTPS Host has no port)
+```
+
+Bring up the daemon + MCP server:
+
+```bash
+docker compose up -d --build
+```
+
+### 2. Expose publicly (TLS via your reverse proxy)
+
+The compose binds the MCP port to `127.0.0.1:8766` by default. Front it with
+your own reverse proxy (nginx / Caddy / Cloudflare Tunnel) terminating TLS on a
+public domain, e.g. `https://mcp.example.com`, proxying to `127.0.0.1:8766`.
+
+> Endpoint paths: `sse` transport → `/sse`, `streamable-http` → `/mcp`.
+
+### 3. Add it in Dify
+
+**Tools → MCP → Add MCP Server (HTTP):**
+
+- **Server URL:** `https://mcp.example.com/sse` (or `…/mcp` for streamable-http)
+- **Headers:** `Authorization: Bearer <MCP_AUTH_TOKEN>`
+- **Server ID:** `telegram`
+
+Click **Update Tools** — `send_message`, `search_dialogs`, `get_messages`,
+`get_folders`, … should appear.
+
+### Notes
+
+- **SSRF proxy:** Dify routes outbound HTTP (including MCP calls) through its SSRF
+  proxy (Squid), which blocks private/loopback ranges. A **public domain** on port
+  443 / 8766 passes through, so no Squid ACL is needed when the MCP is on a public
+  host. Co-located / LAN deployments would need to allow the docker network in Squid.
+- **Auth is mandatory for public exposure.** Without `MCP_AUTH_TOKEN`, anyone who
+  finds the URL can act on your Telegram account. Dify sends the `Authorization`
+  header on both the SSE stream and the message POSTs.
+- **stdio still works** (default): `mcp-telegram start` (or `start --daemon`)
+  without `--transport` runs stdio as before, for Claude Desktop / Claude Code.
+
+---
 
 ## 🧰 Available Tools
 
-Here's a comprehensive list of tools you can use to interact with Telegram through MCP:
+| Tool | Description |
+|------|-------------|
+| `send_message` | ✉️ Send text or files to users/groups/channels |
+| `edit_message` | ✏️ Edit previously sent messages |
+| `search_dialogs` | 🔎 Find chats by name or username |
+| `get_messages` | 📜 Retrieve chat history |
+| `get_draft` | 📋 View current message drafts |
+| `media_download` | 📸 Download photos/videos from messages |
 
-### 📨 Messaging Tools
-
-| Tool             | Description                                                   |
-| ---------------- | ------------------------------------------------------------- |
-| `send_message`   | ✉️ Send text messages or files to any user, group, or channel |
-| `edit_message`   | ✏️ Modify content of previously sent messages                 |
-| `delete_message` | 🗑️ Remove one or multiple messages                            |
-| `get_messages`   | 📜 Retrieve message history with advanced filtering options   |
-
-### 🔍 Search & Navigation
-
-| Tool                | Description                                             |
-| ------------------- | ------------------------------------------------------- |
-| `search_dialogs`    | 🔎 Find users, groups, and channels by name or username |
-| `message_from_link` | 🔗 Access specific messages using Telegram links        |
-
-### 📝 Draft Management
-
-| Tool        | Description                                |
-| ----------- | ------------------------------------------ |
-| `get_draft` | 📋 View current message draft for any chat |
-| `set_draft` | ✍️ Create or clear message drafts          |
-
-### 📂 Media Handling
-
-| Tool             | Description                                             |
-| ---------------- | ------------------------------------------------------- |
-| `media_download` | 📸 Download photos, videos, and documents from messages |
-
-> [!Note]
-> For detailed parameter information and example use cases, run `mcp-telegram tools` in your terminal.
-
-## 🛠️ Troubleshooting
-
-### Database Locked Errors
-
-Running multiple `mcp-telegram` instances using the _same session file_ can cause `database is locked` errors due to Telethon's SQLite session storage. Ensure only one instance uses a session file at a time.
-
-<details>
-<summary>Force-Stopping Existing Processes</summary>
-
-If you need to stop potentially stuck processes:
-
-- **macOS / Linux:** `pkill -f "mcp-telegram"`
-- **Windows:** `taskkill /F /IM mcp-telegram.exe /T` (Check Task Manager for the exact process name)
-
-</details>
+---
 
 ## 🤝 Contributing
 
-We welcome contributions! If you'd like to help improve MCP Telegram, please feel free to submit issues, feature requests, or pull requests. Your feedback and contributions help make this project better for everyone.
+We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## 📝 License
 
@@ -187,5 +233,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <div align="center">
-  <p>Made with ❤️ by <a href="https://x.com/dryeab">Yeabsira Driba</a></p>
+  <p>Originally made by <a href="https://x.com/dryeab">Yeabsira Driba</a></p>
+  <p>v0.3.0 enhancements by <a href="https://github.com/imdeniil">imdeniil</a></p>
 </div>
